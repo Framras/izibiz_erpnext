@@ -53,7 +53,7 @@ class IzibizClientCase(UnitTestCase):
 			patcher = patch(target, value)
 			patcher.start()
 			self.addCleanup(patcher.stop)
-		self.client = IzibizClient("Test Co", "https://apitest.izibiz.com.tr/", USERNAME, PASSWORD)
+		self.client = IzibizClient("Test Co", "https://test.example.com/", USERNAME, PASSWORD)
 
 
 class TestAuthentication(IzibizClientCase):
@@ -62,7 +62,7 @@ class TestAuthentication(IzibizClientCase):
 			token = self.client.authenticate()
 
 		post.assert_called_once_with(
-			"https://apitest.izibiz.com.tr/v1/auth/token",
+			"https://test.example.com/v1/auth/token",
 			json={"username": USERNAME, "password": PASSWORD},
 			timeout=30,
 		)
@@ -119,7 +119,7 @@ class TestAuthorisedRequests(IzibizClientCase):
 
 		_args, kwargs = request.call_args
 		self.assertEqual(kwargs["headers"]["Authorization"], "Bearer tok-1")
-		self.assertEqual(request.call_args.args, ("GET", "https://apitest.izibiz.com.tr/v1/einvoices/outbox"))
+		self.assertEqual(request.call_args.args, ("GET", "https://test.example.com/v1/einvoices/outbox"))
 
 	def test_401_renews_token_once_and_retries(self) -> None:
 		with (
