@@ -23,6 +23,9 @@ def _label(alias, unit="GB", deleted=None, created=None, document_type="INVOICE"
 
 class TestIzibizIntegrator(IntegrationTestCase):
 	def setUp(self):
+		from izibiz_erpnext.izibiz_erpnext.doctype.izibiz_settings.test_izibiz_settings import fill
+
+		fill()  # example addresses: none is written in the app
 		self.company = frappe.db.get_value("Company", {}, "name")
 		frappe.db.set_value("Company", self.company, "tax_id", "1234567890")
 		settings = (

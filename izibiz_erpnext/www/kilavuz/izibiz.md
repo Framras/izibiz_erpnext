@@ -30,7 +30,7 @@ Aynı sitede şirketlerden biri canlı, diğeri test sunucusunda çalışabilir.
 
 ## İzibiz Ayarları (Izibiz Settings, tüm şirketler için tek kayıt)
 
-Test ve canlı sunucunun adresleri: REST, e-Fatura web servisi, e-Arşiv web servisi ve e-İrsaliye web servisi. Alanlar İzibiz'in yayımladığı adreslerle dolu gelir; yalnız İzibiz bir adresi değiştirirse düzeltin. Değişince bütün şirketler sonraki istekte yeniden giriş yapar. Yalnız System Manager görür.
+Test ve canlı ortamın servis adresleri: REST API, oturum servisi (AuthenticationWS), e-Fatura servisi (EInvoiceWS), e-Arşiv servisi ve e-İrsaliye servisi. Alanlar İzibiz'in yayımladığı **tam adreslerle** (servisin yolu dahil) dolu gelir; İzibiz bir adresi değiştirirse burada düzeltilir. Uygulama yalnız bu alanlardaki adresi kullanır, kendisi yol eklemez. Kullanılan ortamın bir adresi boşaltılırsa o servis çağrılmaz ve eksik adres bildirilir. Değişince bütün şirketler sonraki istekte yeniden giriş yapar. Yalnız System Manager görür.
 
 İzibiz numarayı serinin önekiyle verir, alıcının posta kutusunu kendisi seçebilir ve e-Arşiv faturasını imzalandıktan sonra trebelge'nin isteğiyle e-postalar. Bir istek en çok 5 MB olabilir (İzibiz sınırı).
 

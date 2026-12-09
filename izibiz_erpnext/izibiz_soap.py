@@ -39,12 +39,6 @@ SETTINGS_DOCTYPE = "Izibiz Company Settings"
 SOAP_ENV = "http://schemas.xmlsoap.org/soap/envelope/"
 NS_WSDL = "http://schemas.i2i.com/ei/wsdl"
 NS_ARCHIVE = "http://schemas.i2i.com/ei/wsdl/archive"
-SERVICES = {
-	"auth": "/AuthenticationWS",
-	"einvoice": "/EInvoiceWS",
-	"earchive": "/EIArchiveWS/EFaturaArchive",
-	"edespatch": "/EIrsaliyeWS/EIrsaliye",
-}
 APPLICATION_NAME = "izibiz_erpnext"
 CHANNEL_NAME = "ERPNext"
 # Login has no session yet; İzibiz expects a placeholder in the mandatory SESSION_ID.
@@ -703,7 +697,7 @@ class IzibizSoapClient:
 		return number
 
 	def _address(self, service: str) -> str:
-		return self.urls[service] + SERVICES[service]
+		return self.urls[service]  # the full address entered in İzibiz Ayarları
 
 	def _call(self, service: str, request: etree._Element, with_session: bool = True) -> etree._Element:
 		envelope = etree.Element(f"{{{SOAP_ENV}}}Envelope", nsmap={"soapenv": SOAP_ENV})
