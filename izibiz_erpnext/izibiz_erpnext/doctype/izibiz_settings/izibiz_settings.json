@@ -1,0 +1,131 @@
+{
+ "actions": [],
+ "creation": "2026-12-09 17:00:00.000000",
+ "description": "İzibiz sunucularının adresleri (test ve canlı); tüm şirketler için ortak. Şirketin hangi sunucuyu kullandığı ve kimlik bilgileri İzibiz Şirket Ayarları'ndadır.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "test_section",
+  "test_rest_url",
+  "test_soap_url",
+  "test_column",
+  "test_earchive_url",
+  "test_despatch_url",
+  "production_section",
+  "production_rest_url",
+  "production_soap_url",
+  "production_column",
+  "production_earchive_url",
+  "production_despatch_url"
+ ],
+ "fields": [
+  {
+   "fieldname": "test_section",
+   "fieldtype": "Section Break",
+   "label": "Test Sunucusu"
+  },
+  {
+   "fieldname": "test_rest_url",
+   "fieldtype": "Data",
+   "label": "REST Adresi",
+   "options": "URL",
+   "reqd": 1,
+   "default": "https://apitest.izibiz.com.tr",
+   "description": "Sonunda / olmadan."
+  },
+  {
+   "fieldname": "test_soap_url",
+   "fieldtype": "Data",
+   "label": "Web Servis Adresi (e-Fatura)",
+   "options": "URL",
+   "reqd": 1,
+   "default": "https://efaturatest.izibiz.com.tr"
+  },
+  {
+   "fieldname": "test_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "test_earchive_url",
+   "fieldtype": "Data",
+   "label": "e-Arşiv Web Servis Adresi",
+   "options": "URL",
+   "reqd": 1,
+   "default": "https://efaturatest.izibiz.com.tr"
+  },
+  {
+   "fieldname": "test_despatch_url",
+   "fieldtype": "Data",
+   "label": "e-İrsaliye Web Servis Adresi",
+   "options": "URL",
+   "reqd": 1,
+   "default": "https://efaturatest.izibiz.com.tr"
+  },
+  {
+   "fieldname": "production_section",
+   "fieldtype": "Section Break",
+   "label": "Canlı Sunucu"
+  },
+  {
+   "fieldname": "production_rest_url",
+   "fieldtype": "Data",
+   "label": "REST Adresi",
+   "options": "URL",
+   "reqd": 1,
+   "default": "https://api.izibiz.com.tr",
+   "description": "Sonunda / olmadan."
+  },
+  {
+   "fieldname": "production_soap_url",
+   "fieldtype": "Data",
+   "label": "Web Servis Adresi (e-Fatura)",
+   "options": "URL",
+   "reqd": 1,
+   "default": "https://efatura.izibiz.com.tr"
+  },
+  {
+   "fieldname": "production_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "production_earchive_url",
+   "fieldtype": "Data",
+   "label": "e-Arşiv Web Servis Adresi",
+   "options": "URL",
+   "reqd": 1,
+   "default": "https://earsivws.izibiz.com.tr"
+  },
+  {
+   "fieldname": "production_despatch_url",
+   "fieldtype": "Data",
+   "label": "e-İrsaliye Web Servis Adresi",
+   "options": "URL",
+   "reqd": 1,
+   "default": "https://eirsaliyews.izibiz.com.tr"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-09 17:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Izibiz ERPNext",
+ "name": "Izibiz Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

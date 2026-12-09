@@ -1,0 +1,248 @@
+{
+ "actions": [],
+ "allow_attach": 1,
+ "autoname": "format:GIY-{YYYY}-{#####}",
+ "creation": "2026-11-29 10:00:00.000000",
+ "description": "Taşındı: Gelen irsaliye yanıtları trebelge'nin TR GIB Gelen e-Belge kayıtlarında (adı ETTN). Bu eski kayıtlar yalnız okunur.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Izibiz ERPNext",
+ "name": "Izibiz Gelen Irsaliye Yaniti",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Stock User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "receipt_number",
+ "track_changes": 1,
+ "field_order": [
+  "receipt_number",
+  "issue_date",
+  "sender_name",
+  "customer",
+  "column_break_doc",
+  "result",
+  "company",
+  "section_despatch",
+  "despatch_number",
+  "e_irsaliye",
+  "column_break_despatch",
+  "delivery_note",
+  "stock_entry",
+  "section_lines",
+  "lines",
+  "section_ids",
+  "uuid",
+  "sender_vkn",
+  "despatch_uuid",
+  "column_break_ids",
+  "ubl_receipt",
+  "received_on",
+  "section_error",
+  "error"
+ ],
+ "fields": [
+  {
+   "fieldname": "receipt_number",
+   "fieldtype": "Data",
+   "label": "Yanıt No",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "issue_date",
+   "fieldtype": "Date",
+   "label": "Yanıt Tarihi",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sender_name",
+   "fieldtype": "Data",
+   "label": "Yanıtlayan",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Müşteri",
+   "options": "Customer",
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_doc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Tam Kabul",
+   "fieldname": "result",
+   "fieldtype": "Select",
+   "label": "Sonuç",
+   "options": "Tam Kabul\nKısmi Kabul\nRed\nOkunamadı",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Şirket",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_despatch",
+   "fieldtype": "Section Break",
+   "label": "Yanıtlanan e-İrsaliye"
+  },
+  {
+   "fieldname": "despatch_number",
+   "fieldtype": "Data",
+   "label": "İrsaliye No",
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "description": "Bu yanıtın ait olduğu, ERPNext'ten gönderilen e-İrsaliye. Boşsa irsaliye ERPNext dışından gönderilmiştir.",
+   "fieldname": "e_irsaliye",
+   "fieldtype": "Link",
+   "label": "e-İrsaliye",
+   "options": "Izibiz E-Irsaliye",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_despatch",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "delivery_note",
+   "fieldtype": "Link",
+   "label": "İrsaliye",
+   "options": "Delivery Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "label": "Stok Hareketi",
+   "options": "Stock Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_lines",
+   "fieldtype": "Section Break",
+   "label": "Satırlar"
+  },
+  {
+   "fieldname": "lines",
+   "fieldtype": "Table",
+   "label": "Satırlar",
+   "options": "Izibiz Gelen Irsaliye Yaniti Satiri",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_ids",
+   "fieldtype": "Section Break",
+   "label": "Kimlik"
+  },
+  {
+   "fieldname": "uuid",
+   "fieldtype": "Data",
+   "label": "ETTN (UUID)",
+   "reqd": 1,
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sender_vkn",
+   "fieldtype": "Data",
+   "label": "Yanıtlayan VKN/TCKN",
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "despatch_uuid",
+   "fieldtype": "Data",
+   "label": "İrsaliye ETTN",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_ids",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ubl_receipt",
+   "fieldtype": "Link",
+   "label": "UBL TR İrsaliye Yanıtı",
+   "options": "UBL TR Receipt Advice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "received_on",
+   "fieldtype": "Datetime",
+   "label": "Ulaşma Zamanı",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "error",
+   "fieldname": "section_error",
+   "fieldtype": "Section Break",
+   "label": "Hata"
+  },
+  {
+   "fieldname": "error",
+   "fieldtype": "Small Text",
+   "label": "Okuma Hatası",
+   "read_only": 1
+  }
+ ]
+}

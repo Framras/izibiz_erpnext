@@ -1,0 +1,267 @@
+{
+ "actions": [],
+ "allow_attach": 1,
+ "autoname": "format:EI-{YYYY}-{#####}",
+ "creation": "2026-11-29 00:40:00.000000",
+ "description": "Taşındı: Giden e-İrsaliye kayıtları trebelge'nin TR GIB Giden e-Belge kayıtlarında (adı ETTN). Bu eski kayıtlar yalnız okunur.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "delivery_note",
+  "stock_entry",
+  "company",
+  "customer",
+  "column_break_doc",
+  "status",
+  "profile_id",
+  "despatch_number",
+  "receiver_alias",
+  "uuid",
+  "attempt_ettn",
+  "ubl_despatch",
+  "signed_copy",
+  "section_izibiz",
+  "sent_on",
+  "last_checked_on",
+  "column_break_izibiz",
+  "izibiz_status",
+  "gib_status_code",
+  "section_receipt",
+  "receipt",
+  "column_break_receipt",
+  "receipt_result",
+  "section_message",
+  "status_description",
+  "error"
+ ],
+ "fields": [
+  {
+   "fieldname": "delivery_note",
+   "fieldtype": "Link",
+   "label": "İrsaliye",
+   "options": "Delivery Note",
+   "unique": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "label": "Stok Hareketi (Sıcak Satış)",
+   "options": "Stock Entry",
+   "unique": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1,
+   "description": "Muhtelif Müşteriler (5555555555) adına araca yükleme e-İrsaliyesi."
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Şirket",
+   "options": "Company",
+   "reqd": 1,
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Müşteri",
+   "options": "Customer",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_doc",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Durum",
+   "options": "Kuyrukta\nGönderildi\nTamamlandı\nHata",
+   "default": "Kuyrukta",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "profile_id",
+   "fieldtype": "Data",
+   "label": "Senaryo (ProfileID)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "despatch_number",
+   "fieldtype": "Data",
+   "label": "e-İrsaliye Numarası",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1,
+   "description": "İzibiz'in atadığı GİB irsaliye numarası."
+  },
+  {
+   "fieldname": "receiver_alias",
+   "fieldtype": "Data",
+   "label": "Alıcı Posta Kutusu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "uuid",
+   "fieldtype": "Data",
+   "label": "ETTN (UUID)",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "attempt_ettn",
+   "fieldtype": "Data",
+   "label": "Gönderim ETTN'si",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1,
+   "description": "Gönderim denemelerinin ortak ETTN'si; yanıt kaybolsa da irsaliye ikinci kez gönderilmez."
+  },
+  {
+   "fieldname": "signed_copy",
+   "fieldtype": "Link",
+   "label": "İmzalı Kopya",
+   "options": "TR GIB e-Belge Arsivi",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "ubl_despatch",
+   "fieldtype": "Link",
+   "label": "UBL TR İrsaliye",
+   "options": "UBL TR Despatch Advice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_izibiz",
+   "fieldtype": "Section Break",
+   "label": "İzibiz"
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Datetime",
+   "label": "Gönderim Zamanı",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_checked_on",
+   "fieldtype": "Datetime",
+   "label": "Son Durum Sorgusu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_izibiz",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "izibiz_status",
+   "fieldtype": "Data",
+   "label": "İzibiz Durumu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gib_status_code",
+   "fieldtype": "Data",
+   "label": "GİB Durum Kodu",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "receipt",
+   "fieldname": "section_receipt",
+   "fieldtype": "Section Break",
+   "label": "Alıcı Yanıtı"
+  },
+  {
+   "fieldname": "receipt",
+   "fieldtype": "Link",
+   "label": "İrsaliye Yanıtı",
+   "options": "Izibiz Gelen Irsaliye Yaniti",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_receipt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "receipt_result",
+   "fieldtype": "Data",
+   "label": "Yanıt Sonucu",
+   "in_list_view": 1,
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_message",
+   "fieldtype": "Section Break",
+   "label": ""
+  },
+  {
+   "fieldname": "status_description",
+   "fieldtype": "Small Text",
+   "label": "Durum Açıklaması",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error",
+   "fieldtype": "Small Text",
+   "label": "Hata",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [
+  {
+   "link_doctype": "TR GIB e-Belge Arsivi",
+   "link_fieldname": "record_name"
+  }
+ ],
+ "modified": "2026-12-09 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Izibiz ERPNext",
+ "name": "Izibiz E-Irsaliye",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
