@@ -35,3 +35,17 @@ class TestMenu(IntegrationTestCase):
 
 SETTINGS_NAME = "Izibiz Settings"
 COMPANY_SETTINGS_NAME = "Izibiz Company Settings"
+
+
+class TestOldFields(IntegrationTestCase):
+	def test_no_label_is_shared_with_a_trebelge_field(self):
+		"""Two columns with one label cannot be told apart in a list (the old status beside trebelge's)."""
+		for path in (APP / "izibiz_erpnext" / "custom").glob("*.json"):
+			for field in json.loads(path.read_text())["custom_fields"]:
+				clash = frappe.get_all(
+					"Custom Field",
+					filters={"dt": field["dt"], "label": field["label"], "module": "Trebelge"},
+					pluck="fieldname",
+				)
+				with self.subTest(doctype=field["dt"], field=field["fieldname"]):
+					self.assertEqual(clash, [])
