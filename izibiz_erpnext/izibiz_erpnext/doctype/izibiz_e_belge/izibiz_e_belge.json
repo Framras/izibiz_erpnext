@@ -1,0 +1,321 @@
+{
+ "actions": [],
+ "allow_attach": 1,
+ "autoname": "format:EB-{YYYY}-{#####}",
+ "creation": "2026-11-28 20:00:00.000000",
+ "description": "Taşındı: Giden e-Fatura ve e-Arşiv kayıtları trebelge'nin TR GIB Giden e-Belge kayıtlarında (adı ETTN). Bu eski kayıtlar yalnız okunur.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sales_invoice",
+  "purchase_invoice",
+  "company",
+  "customer",
+  "supplier",
+  "column_break_doc",
+  "status",
+  "channel",
+  "profile_id",
+  "invoice_number",
+  "receiver_alias",
+  "uuid",
+  "attempt_ettn",
+  "ubl_invoice",
+  "signed_copy",
+  "section_izibiz",
+  "sent_on",
+  "last_checked_on",
+  "column_break_izibiz",
+  "izibiz_status",
+  "gib_status_code",
+  "response_code",
+  "section_export",
+  "gtb_refno",
+  "gcb_tescil_no",
+  "column_break_export",
+  "fiili_ihracat_tarihi",
+  "section_message",
+  "status_description",
+  "error",
+  "email_to",
+  "email_sent_on",
+  "email_error"
+ ],
+ "fields": [
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Satış Faturası",
+   "options": "Sales Invoice",
+   "unique": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "purchase_invoice",
+   "fieldtype": "Link",
+   "label": "Alış İadesi",
+   "options": "Purchase Invoice",
+   "unique": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1,
+   "description": "Tedarikçiye iade faturası (IADE / TEVKIFATIADE) olarak gönderilen alış iadesi (borç dekontu)."
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Şirket",
+   "options": "Company",
+   "reqd": 1,
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Müşteri",
+   "options": "Customer",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Tedarikçi",
+   "options": "Supplier",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_doc",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Durum",
+   "options": "Kuyrukta\nGönderildi\nTamamlandı\nKabul Edildi\nReddedildi\nHata\nİptal Edildi",
+   "default": "Kuyrukta",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "channel",
+   "fieldtype": "Select",
+   "label": "Kanal",
+   "options": "e-Fatura\ne-Arşiv",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "profile_id",
+   "fieldtype": "Data",
+   "label": "Senaryo (ProfileID)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "invoice_number",
+   "fieldtype": "Data",
+   "label": "e-Belge Numarası",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1,
+   "description": "İzibiz'in atadığı GİB fatura numarası."
+  },
+  {
+   "fieldname": "receiver_alias",
+   "fieldtype": "Data",
+   "label": "Alıcı Posta Kutusu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "uuid",
+   "fieldtype": "Data",
+   "label": "ETTN (UUID)",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "attempt_ettn",
+   "fieldtype": "Data",
+   "label": "Gönderim ETTN'si",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1,
+   "description": "Gönderim denemelerinin ortak ETTN'si; yanıt kaybolsa da fatura ikinci kez gönderilmez."
+  },
+  {
+   "fieldname": "signed_copy",
+   "fieldtype": "Link",
+   "label": "İmzalı Kopya",
+   "options": "TR GIB e-Belge Arsivi",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "ubl_invoice",
+   "fieldtype": "Link",
+   "label": "UBL TR Fatura",
+   "options": "UBL TR Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_izibiz",
+   "fieldtype": "Section Break",
+   "label": "İzibiz"
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Datetime",
+   "label": "Gönderim Zamanı",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_checked_on",
+   "fieldtype": "Datetime",
+   "label": "Son Durum Sorgusu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_izibiz",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "izibiz_status",
+   "fieldtype": "Data",
+   "label": "İzibiz Durumu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gib_status_code",
+   "fieldtype": "Data",
+   "label": "GİB Durum Kodu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "response_code",
+   "fieldtype": "Data",
+   "label": "Alıcı Yanıtı",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.profile_id=='IHRACAT'",
+   "fieldname": "section_export",
+   "fieldtype": "Section Break",
+   "label": "İhracat (Ticaret Bakanlığı)"
+  },
+  {
+   "fieldname": "gtb_refno",
+   "fieldtype": "Data",
+   "label": "GTB Referans No",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gcb_tescil_no",
+   "fieldtype": "Data",
+   "label": "GÇB Tescil No",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_export",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fiili_ihracat_tarihi",
+   "fieldtype": "Data",
+   "label": "Fiili İhracat Tarihi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_message",
+   "fieldtype": "Section Break",
+   "label": ""
+  },
+  {
+   "fieldname": "status_description",
+   "fieldtype": "Small Text",
+   "label": "Durum Açıklaması",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error",
+   "fieldtype": "Small Text",
+   "label": "Hata",
+   "read_only": 1
+  },
+  {
+   "fieldname": "email_to",
+   "fieldtype": "Data",
+   "label": "e-Arşiv E-postası",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Faturanın gönderileceği adres (fatura adresi, cari, kişi sırasıyla)."
+  },
+  {
+   "fieldname": "email_sent_on",
+   "fieldtype": "Datetime",
+   "label": "E-posta Gönderildi",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "email_error",
+   "fieldtype": "Small Text",
+   "label": "E-posta Hatası",
+   "read_only": 1,
+   "no_copy": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [
+  {
+   "link_doctype": "TR GIB e-Belge Arsivi",
+   "link_fieldname": "record_name"
+  }
+ ],
+ "modified": "2026-12-09 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Izibiz ERPNext",
+ "name": "Izibiz E-Belge",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

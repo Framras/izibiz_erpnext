@@ -1,0 +1,14 @@
+[pre_model_sync]
+izibiz_erpnext.patches.rename_doctypes
+izibiz_erpnext.patches.rename_company_settings
+# Patches added in this section will be executed before doctypes are migrated
+# Read docs to understand patches: https://frappeframework.com/docs/v14/user/en/database-migrations
+
+[post_model_sync]
+# Patches added in this section will be executed after doctypes are migrated
+izibiz_erpnext.patches.set_erp_status
+izibiz_erpnext.patches.move_series_to_trebelge
+izibiz_erpnext.patches.move_sender_aliases_to_trebelge
+izibiz_erpnext.patches.integrator_id
+izibiz_erpnext.patches.move_received_ebelge_to_trebelge
+izibiz_erpnext.patches.move_sent_ebelge_to_trebelge
