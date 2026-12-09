@@ -40,7 +40,7 @@ class IzibizSettings(Document):
 
 def service_urls(environment: str) -> dict[str, str]:
 	"""{service: address} of İzibiz's ``environment`` server ("Test" or "Production"), as entered in
-	İzibiz Ayarları: no address is written in the app."""
+	İzibiz Ayarları: the field's content only (its default is the published address)."""
 	prefix = ENVIRONMENTS.get(environment)
 	if not prefix:
 		frappe.throw(_("Bilinmeyen İzibiz ortamı: {0}").format(environment))
