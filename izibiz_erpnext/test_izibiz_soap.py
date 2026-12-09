@@ -241,7 +241,7 @@ class TestClient(UnitTestCase):
 		patcher = patch(f"{MODULE}.frappe.cache", self.cache)
 		patcher.start()
 		self.addCleanup(patcher.stop)
-		self.client = soap.IzibizSoapClient("Test Co", {s: "https://efaturatest.izibiz.com.tr/" for s in ("auth", "einvoice", "earchive", "edespatch")}, USERNAME, PASSWORD)
+		self.client = soap.IzibizSoapClient("Test Co", {s: f"https://test.example.com/{s}" for s in ("auth", "einvoice", "earchive", "edespatch")}, USERNAME, PASSWORD)
 
 	def test_send_logs_in_once_and_returns_assigned_number(self):
 		with patch(f"{MODULE}.requests.post", side_effect=[LOGIN_OK, SEND_OK, SEND_OK]) as post:
@@ -250,8 +250,8 @@ class TestClient(UnitTestCase):
 
 		self.assertEqual(first, "FIA2026000000007")
 		self.assertEqual(post.call_count, 3)  # one login, two sends
-		self.assertEqual(post.call_args_list[0].args[0], "https://efaturatest.izibiz.com.tr/AuthenticationWS")
-		self.assertEqual(post.call_args_list[1].args[0], "https://efaturatest.izibiz.com.tr/EInvoiceWS")
+		self.assertEqual(post.call_args_list[0].args[0], "https://test.example.com/auth")
+		self.assertEqual(post.call_args_list[1].args[0], "https://test.example.com/einvoice")
 		self.assertIn(b"<SESSION_ID>sess-1</SESSION_ID>", post.call_args_list[1].kwargs["data"])
 
 	def test_despatch_is_sent_to_the_despatch_service(self):
@@ -269,26 +269,21 @@ class TestClient(UnitTestCase):
 			rows = self.client.despatch_status([UUID])
 
 		self.assertEqual(number, "IRS2026000000004")
-		self.assertEqual(post.call_args_list[1].args[0], "https://efaturatest.izibiz.com.tr/EIrsaliyeWS/EIrsaliye")
+		self.assertEqual(post.call_args_list[1].args[0], "https://test.example.com/edespatch")
 		self.assertEqual((rows[0]["uuid"], rows[0]["gib_status_code"]), (UUID, "1300"))
 
-	def test_each_service_goes_to_its_own_host(self):
-		"""The hosts come from İzibiz Ayarları; in production e-Arşiv and e-İrsaliye have their own."""
-		hosts = {
-			"auth": "https://efatura.izibiz.com.tr",
-			"einvoice": "https://efatura.izibiz.com.tr/",
-			"earchive": "https://earsivws.izibiz.com.tr",
-			"edespatch": "https://eirsaliyews.izibiz.com.tr",
+	def test_each_service_goes_to_its_own_address(self):
+		"""Each service is called at the full address entered in İzibiz Ayarları; the app adds no path."""
+		addresses = {
+			"auth": "https://a.example.com/login",
+			"einvoice": "https://a.example.com/fatura/",
+			"earchive": "https://b.example.com/arsiv",
+			"edespatch": "https://c.example.com/irsaliye",
 		}
-		client = soap.IzibizSoapClient("Test Co", hosts, USERNAME, PASSWORD)
+		client = soap.IzibizSoapClient("Test Co", addresses, USERNAME, PASSWORD)
 		self.assertEqual(
-			[client._address(service) for service in ("auth", "einvoice", "earchive", "edespatch")],
-			[
-				"https://efatura.izibiz.com.tr/AuthenticationWS",
-				"https://efatura.izibiz.com.tr/EInvoiceWS",
-				"https://earsivws.izibiz.com.tr/EIArchiveWS/EFaturaArchive",
-				"https://eirsaliyews.izibiz.com.tr/EIrsaliyeWS/EIrsaliye",
-			],
+			[client._address(service) for service in addresses],
+			["https://a.example.com/login", "https://a.example.com/fatura", "https://b.example.com/arsiv", "https://c.example.com/irsaliye"],
 		)
 
 	def test_error_is_reported_and_session_dropped(self):

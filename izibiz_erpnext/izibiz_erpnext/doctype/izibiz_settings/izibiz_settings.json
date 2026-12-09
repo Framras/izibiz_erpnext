@@ -1,20 +1,20 @@
 {
  "actions": [],
  "creation": "2026-12-09 17:00:00.000000",
- "description": "İzibiz sunucularının adresleri (test ve canlı); tüm şirketler için ortak. Şirketin hangi sunucuyu kullandığı ve kimlik bilgileri İzibiz Şirket Ayarları'ndadır.",
+ "description": "İzibiz servis adresleri, ortam ve servis başına (bütün şirketler için): İzibiz'in bildirdiği tam adresler girilir. Kullanıcı adı ve şifre şirket başına İzibiz Şirket Ayarları'ndadır. Alanlar entegratörün yayımladığı adreslerle dolu gelir ve değiştirilebilir; uygulama yalnız alanlardaki adresi kullanır.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "test_section",
   "test_rest_url",
-  "test_soap_url",
-  "test_column",
+  "test_auth_url",
+  "test_einvoice_url",
   "test_earchive_url",
   "test_despatch_url",
   "production_section",
   "production_rest_url",
-  "production_soap_url",
-  "production_column",
+  "production_auth_url",
+  "production_einvoice_url",
   "production_earchive_url",
   "production_despatch_url"
  ],
@@ -22,86 +22,92 @@
   {
    "fieldname": "test_section",
    "fieldtype": "Section Break",
-   "label": "Test Sunucusu"
+   "label": "Test"
   },
   {
    "fieldname": "test_rest_url",
    "fieldtype": "Data",
-   "label": "REST Adresi",
    "options": "URL",
-   "reqd": 1,
-   "default": "https://apitest.izibiz.com.tr",
-   "description": "Sonunda / olmadan."
+   "label": "REST API",
+   "description": "İzibiz REST API'nin kök adresi (giriş /v1/auth/token bunun altındadır).",
+   "default": "https://apitest.izibiz.com.tr"
   },
   {
-   "fieldname": "test_soap_url",
+   "fieldname": "test_auth_url",
    "fieldtype": "Data",
-   "label": "Web Servis Adresi (e-Fatura)",
    "options": "URL",
-   "reqd": 1,
-   "default": "https://efaturatest.izibiz.com.tr"
+   "label": "Oturum Servisi (AuthenticationWS)",
+   "description": "İzibiz'in bildirdiği tam SOAP servis adresi.",
+   "default": "https://efaturatest.izibiz.com.tr/AuthenticationWS"
   },
   {
-   "fieldname": "test_column",
-   "fieldtype": "Column Break"
+   "fieldname": "test_einvoice_url",
+   "fieldtype": "Data",
+   "options": "URL",
+   "label": "e-Fatura Servisi (EInvoiceWS)",
+   "description": "İzibiz'in bildirdiği tam SOAP servis adresi.",
+   "default": "https://efaturatest.izibiz.com.tr/EInvoiceWS"
   },
   {
    "fieldname": "test_earchive_url",
    "fieldtype": "Data",
-   "label": "e-Arşiv Web Servis Adresi",
    "options": "URL",
-   "reqd": 1,
-   "default": "https://efaturatest.izibiz.com.tr"
+   "label": "e-Arşiv Servisi (EFaturaArchive)",
+   "description": "İzibiz'in bildirdiği tam SOAP servis adresi.",
+   "default": "https://efaturatest.izibiz.com.tr/EIArchiveWS/EFaturaArchive"
   },
   {
    "fieldname": "test_despatch_url",
    "fieldtype": "Data",
-   "label": "e-İrsaliye Web Servis Adresi",
    "options": "URL",
-   "reqd": 1,
-   "default": "https://efaturatest.izibiz.com.tr"
+   "label": "e-İrsaliye Servisi (EIrsaliye)",
+   "description": "İzibiz'in bildirdiği tam SOAP servis adresi.",
+   "default": "https://efaturatest.izibiz.com.tr/EIrsaliyeWS/EIrsaliye"
   },
   {
    "fieldname": "production_section",
    "fieldtype": "Section Break",
-   "label": "Canlı Sunucu"
+   "label": "Canlı"
   },
   {
    "fieldname": "production_rest_url",
    "fieldtype": "Data",
-   "label": "REST Adresi",
    "options": "URL",
-   "reqd": 1,
-   "default": "https://api.izibiz.com.tr",
-   "description": "Sonunda / olmadan."
+   "label": "REST API",
+   "description": "İzibiz REST API'nin kök adresi (giriş /v1/auth/token bunun altındadır).",
+   "default": "https://api.izibiz.com.tr"
   },
   {
-   "fieldname": "production_soap_url",
+   "fieldname": "production_auth_url",
    "fieldtype": "Data",
-   "label": "Web Servis Adresi (e-Fatura)",
    "options": "URL",
-   "reqd": 1,
-   "default": "https://efatura.izibiz.com.tr"
+   "label": "Oturum Servisi (AuthenticationWS)",
+   "description": "İzibiz'in bildirdiği tam SOAP servis adresi.",
+   "default": "https://efatura.izibiz.com.tr/AuthenticationWS"
   },
   {
-   "fieldname": "production_column",
-   "fieldtype": "Column Break"
+   "fieldname": "production_einvoice_url",
+   "fieldtype": "Data",
+   "options": "URL",
+   "label": "e-Fatura Servisi (EInvoiceWS)",
+   "description": "İzibiz'in bildirdiği tam SOAP servis adresi.",
+   "default": "https://efatura.izibiz.com.tr/EInvoiceWS"
   },
   {
    "fieldname": "production_earchive_url",
    "fieldtype": "Data",
-   "label": "e-Arşiv Web Servis Adresi",
    "options": "URL",
-   "reqd": 1,
-   "default": "https://earsivws.izibiz.com.tr"
+   "label": "e-Arşiv Servisi (EFaturaArchive)",
+   "description": "İzibiz'in bildirdiği tam SOAP servis adresi.",
+   "default": "https://earsivws.izibiz.com.tr/EIArchiveWS/EFaturaArchive"
   },
   {
    "fieldname": "production_despatch_url",
    "fieldtype": "Data",
-   "label": "e-İrsaliye Web Servis Adresi",
    "options": "URL",
-   "reqd": 1,
-   "default": "https://eirsaliyews.izibiz.com.tr"
+   "label": "e-İrsaliye Servisi (EIrsaliye)",
+   "description": "İzibiz'in bildirdiği tam SOAP servis adresi.",
+   "default": "https://eirsaliyews.izibiz.com.tr/EIrsaliyeWS/EIrsaliye"
   }
  ],
  "issingle": 1,
