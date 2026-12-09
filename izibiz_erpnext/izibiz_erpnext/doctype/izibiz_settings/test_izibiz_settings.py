@@ -21,11 +21,12 @@ class TestIzibizSettings(IntegrationTestCase):
 	def test_is_one_record_for_every_company(self) -> None:
 		self.assertTrue(frappe.get_meta("Izibiz Settings").issingle)
 
-	def test_no_address_is_written_in_the_app(self) -> None:
-		"""Addresses are entered in İzibiz Ayarları; no field carries one as its default."""
+	def test_address_defaults_are_full_https_addresses(self) -> None:
+		"""A default is only the field's first content: a full https address, without a trailing /."""
 		for df in frappe.get_meta("Izibiz Settings").fields:
-			with self.subTest(field=df.fieldname):
-				self.assertNotIn("://", df.default or "")
+			if df.options == "URL" and df.default:
+				with self.subTest(field=df.fieldname):
+					self.assertTrue(df.default.startswith("https://") and not df.default.endswith("/"))
 
 	def test_missing_address_is_reported(self) -> None:
 		fill()
@@ -50,3 +51,12 @@ class TestIzibizSettings(IntegrationTestCase):
 	def test_unknown_server_refused(self) -> None:
 		with self.assertRaises(frappe.ValidationError):
 			service_urls("Staging")
+
+	def test_never_saved_settings_give_the_default_addresses(self) -> None:
+		"""As on a site that never saved İzibiz Ayarları: the record's fields hold their defaults."""
+		frappe.db.delete("Singles", {"doctype": "Izibiz Settings"})
+		frappe.clear_document_cache("Izibiz Settings", "Izibiz Settings")
+		meta = frappe.get_meta("Izibiz Settings")
+		urls = service_urls("Production")
+		self.assertEqual(urls["einvoice"], meta.get_field("production_einvoice_url").default)
+		self.assertTrue(urls["einvoice"].endswith("/EInvoiceWS"))
