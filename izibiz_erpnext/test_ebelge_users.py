@@ -9,6 +9,7 @@ import frappe
 from frappe.tests import IntegrationTestCase, UnitTestCase
 
 from izibiz_erpnext import ebelge_users
+from izibiz_erpnext.testing import party
 from izibiz_erpnext.izibiz_soap import IzibizSoapClient
 from izibiz_erpnext.testing import PASSWORD, USERNAME
 
@@ -53,7 +54,7 @@ class TestUpdateFlags(IntegrationTestCase):
 			("_Test eBelge Sorgulanamayan", "4440000003", 1),
 			("_Test eBelge İsimsiz", "11111111111", 1),
 		):
-			self.parties[tax_id] = frappe.get_doc(
+			self.parties[tax_id] = party(
 				{
 					"doctype": "Customer",
 					"customer_name": name,

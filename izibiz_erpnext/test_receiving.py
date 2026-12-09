@@ -12,6 +12,7 @@ from trebelge.codelists import sync_gib_code_lists
 from trebelge.gib_validation import GIB_DIR
 
 from izibiz_erpnext import receiving
+from izibiz_erpnext.testing import party
 from izibiz_erpnext.izibiz_soap import IzibizSoapClient
 from izibiz_erpnext.testing import PASSWORD, USERNAME
 
@@ -59,7 +60,7 @@ class ReceivingCase(IntegrationTestCase):
 		)
 		settings.save()
 		cls.supplier = frappe.db.get_value("Supplier", {"tax_id": SENDER_VKN}, "name") or (
-			frappe.get_doc(
+			party(
 				{
 					"doctype": "Supplier",
 					"supplier_name": "_Test eBelge Gönderen",
