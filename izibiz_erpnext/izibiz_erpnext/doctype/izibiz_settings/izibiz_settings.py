@@ -16,16 +16,16 @@ from frappe.model.document import Document
 SINGLE = "Izibiz Settings"
 COMPANY_SETTINGS = "Izibiz Company Settings"
 ENVIRONMENTS = {"Test": "test", "Production": "production"}
-# service -> the field suffix holding its address; the SOAP login is on the e-Fatura web service
-SERVICES = {"rest": "rest_url", "auth": "soap_url", "einvoice": "soap_url", "earchive": "earchive_url", "edespatch": "despatch_url"}
+# service -> the field suffix holding its full address, as İzibiz gives it
+SERVICES = {"rest": "rest_url", "auth": "auth_url", "einvoice": "einvoice_url", "earchive": "earchive_url", "edespatch": "despatch_url"}
 
 
 class IzibizSettings(Document):
 	def validate(self) -> None:
 		for df in self.meta.get("fields", {"options": "URL"}):
 			url = (self.get(df.fieldname) or "").strip().rstrip("/")
-			self.set(df.fieldname, url)
-			if not url.startswith("https://"):
+			self.set(df.fieldname, url or None)
+			if url and not url.startswith("https://"):
 				frappe.throw(_("{0} https:// ile başlamalı.").format(_(df.label)))
 
 	def on_update(self) -> None:
@@ -39,15 +39,17 @@ class IzibizSettings(Document):
 
 
 def service_urls(environment: str) -> dict[str, str]:
-	"""{service: address} of İzibiz's ``environment`` server ("Test" or "Production")."""
+	"""{service: address} of İzibiz's ``environment`` server ("Test" or "Production"), as entered in
+	İzibiz Ayarları: no address is written in the app."""
 	prefix = ENVIRONMENTS.get(environment)
 	if not prefix:
 		frappe.throw(_("Bilinmeyen İzibiz ortamı: {0}").format(environment))
 	settings = frappe.get_cached_doc(SINGLE)
-	meta = frappe.get_meta(SINGLE)
-	urls = {}
-	for service, suffix in SERVICES.items():
-		fieldname = f"{prefix}_{suffix}"
-		# a value never saved is the field's default: the server's published address
-		urls[service] = (settings.get(fieldname) or meta.get_field(fieldname).default or "").rstrip("/")
+	urls = {service: (settings.get(f"{prefix}_{suffix}") or "").rstrip("/") for service, suffix in SERVICES.items()}
+	missing = [frappe.get_meta(SINGLE).get_label(f"{prefix}_{SERVICES[service]}") for service, url in urls.items() if not url]
+	if missing:
+		frappe.throw(
+			_("İzibiz Ayarları'nda {0} ortamı için adres girilmemiş: {1}").format(environment, ", ".join(missing)),
+			title=_("İzibiz"),
+		)
 	return urls
