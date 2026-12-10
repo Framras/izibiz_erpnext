@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import frappe
 from frappe import _
-from trebelge.integrators import Integrator, Outgoing, Status
+from trebelge.integrators import Integrator, Outgoing, ReceivedAnswer, Status
 
 from izibiz_erpnext.izibiz_soap import IzibizSoapClient
 
@@ -31,6 +31,12 @@ GIB_COMPLETED = "1300"
 EARCHIVE_FINAL = {"130": "Tamamlandı", "150": "İptal Edildi", "200": "Hata", "201": "İptal Edildi"}
 EARCHIVE_SIGNED = {"120", "130"}
 SENT = "Gönderildi"
+# İzibiz reports a commercial invoice's answer as KABUL / RED or ACCEPT / REJECT.
+ANSWERS = {"KABUL": "KABUL", "ACCEPT": "KABUL", "RED": "RED", "REJECT": "RED"}
+NS_UBL = {
+	"cac": "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
+	"cbc": "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
+}
 
 
 class Izibiz(Integrator):
@@ -154,6 +160,32 @@ class Izibiz(Integrator):
 		"""KABUL / RED for a received TICARIFATURA; İzibiz signs and sends the application response."""
 		IzibizSoapClient.for_company(self.company).answer_invoice(ettn, answer, description)
 
+	def received_answer(self, document_type: str, ettn: str) -> ReceivedAnswer | None:
+		"""The answer given to a received commercial invoice, through ERPNext or İzibiz's portal:
+		GetInvoiceStatus tells KABUL / RED (RESPONSE_CODE); GetInvoiceResponse gives the application
+		response the company sent, taken only when it names this invoice. An e-İrsaliye's answer
+		is not asked here."""
+		if document_type != "e-Fatura":
+			raise NotImplementedError
+		client = IzibizSoapClient.for_company(self.company)
+		row = client.invoice_status(ettn)
+		answer = ANSWERS.get((row.get("response_code") or "").strip().upper())
+		if not answer:
+			return None
+		found = ReceivedAnswer(answer, row.get("response_description"))
+		try:
+			for document in client.invoice_responses(ettn, "OUT"):
+				response = application_response(document.get("content"), ettn)
+				if response:
+					found.ettn, found.number, found.answered_on, found.xml = response
+					if not found.description:
+						found.description = response_description(found.xml)
+					break
+		except Exception:
+			# The answer stands without its document; it is kept when it can be fetched.
+			frappe.log_error(title=_("İzibiz uygulama yanıtı alınamadı: {0}").format(ettn))
+		return found
+
 	def send_receipt_advice(self, outgoing: Outgoing) -> str:
 		"""Our İrsaliye Yanıtı (SendReceiptAdvice); İzibiz numbers it in the series' prefix."""
 		return self._client(outgoing).send_receipt(
@@ -203,3 +235,41 @@ def gib_status(gib_status_code: str | None, response_code: str | None) -> str:
 	if not gib_status_code or gib_status_code in GIB_IN_PROGRESS:
 		return SENT
 	return "Tamamlandı" if gib_status_code == GIB_COMPLETED else "Hata"
+
+
+def application_response(xml: bytes | None, invoice_ettn: str):
+	"""(ETTN, number, issued at, XML) of an ApplicationResponse that answers ``invoice_ettn``, else None."""
+	from datetime import datetime
+
+	from lxml import etree
+
+	if not xml:
+		return None
+	parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False, huge_tree=True)
+	try:
+		root = etree.fromstring(xml, parser)
+	except etree.XMLSyntaxError:
+		return None
+	if etree.QName(root).localname != "ApplicationResponse":
+		return None
+	answered = root.findtext("cac:DocumentResponse/cac:DocumentReference/cbc:ID", namespaces=NS_UBL) or ""
+	if answered.strip().lower() != invoice_ettn.strip().lower():
+		return None
+	day = (root.findtext("cbc:IssueDate", namespaces=NS_UBL) or "")[:10]
+	time = (root.findtext("cbc:IssueTime", namespaces=NS_UBL) or "00:00:00")[:8]
+	try:
+		issued = datetime.fromisoformat(f"{day}T{time}") if day else None
+	except ValueError:
+		issued = None
+	return (root.findtext("cbc:UUID", namespaces=NS_UBL) or "").strip() or None, root.findtext(
+		"cbc:ID", namespaces=NS_UBL
+	), issued, xml
+
+
+def response_description(xml: bytes) -> str | None:
+	from lxml import etree
+
+	parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False, huge_tree=True)
+	return etree.fromstring(xml, parser).findtext(
+		"cac:DocumentResponse/cac:Response/cbc:Description", namespaces=NS_UBL
+	)
