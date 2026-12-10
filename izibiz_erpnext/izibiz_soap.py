@@ -272,6 +272,18 @@ def incoming_invoices_request(session_id: str, limit: int = INCOMING_LIMIT, day:
 	return root
 
 
+def invoice_responses_request(session_id: str, uuid: str, direction: str = "OUT") -> etree._Element:
+	"""The application responses (KABUL / RED) of the invoice ``uuid``, with their content:
+	``direction`` OUT for those the company sent, IN for those it received."""
+	root = _request(NS_WSDL, "GetInvoiceResponseRequest", session_id)
+	key = _element(root, "INVOICE_SEARCH_KEY")
+	_element(key, "UUID", uuid)  # INVOICE_SEARCH_KEY is a sequence: UUID before READ_INCLUDED, DIRECTION
+	_element(key, "READ_INCLUDED", "true")
+	_element(key, "DIRECTION", direction)
+	_element(root, "HEADER_ONLY", "N")
+	return root
+
+
 def mark_invoices_request(session_id: str, uuids: Iterable[str], value: str = "READ") -> etree._Element:
 	root = _request(NS_WSDL, "MarkInvoiceRequest", session_id)
 	mark = _element(root, "MARK", value=value)
@@ -461,6 +473,20 @@ def parse_incoming_invoices(response: etree._Element) -> list[dict[str, Any]]:
 	return invoices
 
 
+def parse_invoice_responses(response: etree._Element) -> list[dict[str, Any]]:
+	"""GetInvoiceResponse: each DOCUMENT's header fields (lower case) and its XML (``content``)."""
+	documents = []
+	for document in response.iterfind("DOCUMENT"):
+		header = document.find("HEADER")
+		row: dict[str, Any] = {key.lower(): value for key, value in document.attrib.items()}
+		if header is not None:
+			row.update({etree.QName(child).localname.lower(): (child.text or "").strip() or None for child in header})
+		content = document.findtext("CONTENT")
+		row["content"] = _content(content) if content else None
+		documents.append(row)
+	return documents
+
+
 def _content(encoded: str) -> bytes:
 	"""Invoice XML from base64 content; a zipped content (COMPRESSED=Y) is unpacked."""
 	data = base64.b64decode(encoded)
@@ -578,6 +604,12 @@ class IzibizSoapClient:
 
 	def invoice_status(self, uuid: str) -> dict[str, str | None]:
 		return parse_invoice_status(self._call("einvoice", invoice_status_request(self.session_id(), uuid)))
+
+	def invoice_responses(self, uuid: str, direction: str = "OUT") -> list[dict[str, Any]]:
+		"""The application responses of an invoice (GetInvoiceResponse), with their XML."""
+		return parse_invoice_responses(
+			self._call("einvoice", invoice_responses_request(self.session_id(), uuid, direction))
+		)
 
 	def archive_invoice(
 		self, xml: bytes, seri: str | None, earchive_type: str = "NORMAL", emails: Iterable[str] = ()
