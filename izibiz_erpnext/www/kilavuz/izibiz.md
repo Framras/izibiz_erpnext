@@ -50,6 +50,7 @@ Gönderme (**e-Belge → Entegratöre Gönder**), durumlar, e-Arşiv iptali ve e
 
 - İzibiz'in aldığı ama yanıtı kaybolmuş bir belge yeniden gönderilirse İzibiz onu mükerrer sayar (10009); kayıt İzibiz'in verdiği numarayla tamamlanır, belge ikinci kez gitmez.
 - Durum İzibiz'in bildirdiği GİB zarf kodlarıyla (1000–1300) ve alıcının yanıtıyla (KABUL / RED) belirlenir; e-Arşivde İzibiz durumu 120 ya da 130 imzalandı demektir.
+- **Yanıtı Entegratörden Sorgula** (ve trebelge'nin günlük sorgusu) gelen ticari faturanın yanıtını İzibiz'e sorar: yanıt (KABUL / RED) GetInvoiceStatus'tan, şirketin gönderdiği uygulama yanıtı belgesi GetInvoiceResponse'tan alınır; böylece İzibiz portalından verilen yanıtlar da ERPNext'e gelir. Belge yalnız o faturayı (ETTN'siyle) yanıtlıyorsa alınır. Gelen e-irsaliyenin yanıtı İzibiz'e sorulmaz.
 - Gelen e-fatura, e-irsaliye ve irsaliye yanıtları her 30 dakikada alınır (sayfa 100 belgeyle dolu geldikçe hemen bir sonraki sayfa istenir); her biri trebelge'ye verilir ve İzibiz'de "alındı" işaretlenir. Yeniden alma şirketin e-Belge Şirket Ayarları ekranındadır; İzibiz bir sorguda en çok 100 belge verir.
 
 ## e-Belge kullanıcıları (İzibiz sorgusu)
