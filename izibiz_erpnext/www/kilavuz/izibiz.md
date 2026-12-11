@@ -53,6 +53,10 @@ Gönderme (**e-Belge → Entegratöre Gönder**), durumlar, e-Arşiv iptali ve e
 - **Yanıtı Entegratörden Sorgula** (ve trebelge'nin günlük sorgusu) gelen ticari faturanın yanıtını İzibiz'e sorar: yanıt (KABUL / RED) GetInvoiceStatus'tan, şirketin gönderdiği uygulama yanıtı belgesi GetInvoiceResponse'tan alınır; böylece İzibiz portalından verilen yanıtlar da ERPNext'e gelir. Belge yalnız o faturayı (ETTN'siyle) yanıtlıyorsa alınır. Gelen e-irsaliyenin yanıtı İzibiz'e sorulmaz.
 - Gelen e-fatura, e-irsaliye ve irsaliye yanıtları her 30 dakikada alınır (sayfa 100 belgeyle dolu geldikçe hemen bir sonraki sayfa istenir); her biri trebelge'ye verilir ve İzibiz'de "alındı" işaretlenir. Eksik gelen belgeler **İzibiz Şirket Ayarları**'ndaki **Gelen e-Belgeleri Yeniden Al** düğmesiyle (Gönderim Açık iken) seçilen tarihten bugüne İzibiz'den yeniden alınır: sistemde olmayanlar eklenir, olanlar değişmez; iş arka planda yürür ve sonucu bildirilir (ayrıntı e-Belge Kılavuzu'nda). İzibiz bir sorguda en çok 100 belge verir.
 
+## Eski İzibiz kayıtları
+
+trebelge'den önce İzibiz uygulamasının kendi tuttuğu kayıtlar (Izibiz Gelen E-Fatura, Gelen E-Irsaliye, Gelen Irsaliye Yaniti, E-Belge, E-Irsaliye) silinmez; İzibiz kenar çubuğundaki kapalı **Eski İzibiz Kayıtları** grubundan açılır. Yalnız geçmişe bakmak içindir: yeni belgeler trebelge'nin e-Belge kayıtlarındadır.
+
 ## e-Belge kullanıcıları (İzibiz sorgusu)
 
 Her gece 02:15'te (ya da **İzibiz Şirket Ayarları → e-Belge Kullanıcılarını Güncelle** ile) her carinin vergi numarası İzibiz'e sorulur ve **eFatura kullanıcısı** / **eIrsaliye kullanıcısı** işaretleri güncellenir. Yanıt alınamayan carinin işaretleri korunur; isimsiz alıcı numaraları sorulmaz. trebelge'nin GİB listesi dosyası aynı işaretleri entegratörden bağımsız günceller.
