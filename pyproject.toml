@@ -1,7 +1,7 @@
 [project]
 name = "izibiz_erpnext"
 authors = [
-    { name = "Framras AS", email = "tufan.kaynak@framras.com"}
+    { name = "Framras AS", email = "bilgi@framras.com.tr"}
 ]
 description = "Türkiye e-Fatura, e-Arşiv ve e-İrsaliye entegrasyonu (entegratörden bağımsız; ilk adaptör İzibiz)"
 requires-python = ">=3.14"

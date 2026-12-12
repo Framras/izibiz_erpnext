@@ -2,7 +2,7 @@ app_name = "izibiz_erpnext"
 app_title = "Izibiz ERPNext"
 app_publisher = "Framras AS"
 app_description = "Türkiye e-Fatura, e-Arşiv ve e-İrsaliye entegrasyonu (entegratörden bağımsız; ilk adaptör İzibiz)"
-app_email = "tufan.kaynak@framras.com"
+app_email = "bilgi@framras.com.tr"
 app_license = "mit"
 
 # Apps
