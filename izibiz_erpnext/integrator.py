@@ -42,6 +42,7 @@ NS_UBL = {
 class Izibiz(Integrator):
 	label = "İzibiz"
 	incoming_types = ("e-Fatura", "e-İrsaliye")
+	sent_types = ("e-Fatura", "e-İrsaliye")  # e-Arşiv after a check on a test account (izibiz_erpnext.sent_fetch)
 	needs_receiver_alias = False  # İzibiz picks one of the receiver's mailboxes
 	emails_after_signing = True  # an e-Arşiv invoice is e-mailed once İzibiz has signed it
 
@@ -207,6 +208,12 @@ class Izibiz(Integrator):
 		from izibiz_erpnext.refetch import refetch
 
 		return refetch(self.company, document_type, start_date)
+
+	def fetch_sent(self, document_type: str, start_date, end_date):
+		"""trebelge's "Gönderilmiş e-Belgeleri Al ve Eşleştir" (izibiz_erpnext.sent_fetch)."""
+		from izibiz_erpnext.sent_fetch import fetch_sent
+
+		return fetch_sent(self.company, document_type, start_date, end_date)
 
 	def sender_aliases(self) -> dict[str, list[str]]:
 		"""The company's active GB mailboxes at İzibiz, newest first, per document type."""
