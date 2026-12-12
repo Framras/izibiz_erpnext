@@ -256,9 +256,12 @@ def earchive_status_request(session_id: str, uuids: Iterable[str]) -> etree._Ele
 	return root
 
 
-def incoming_invoices_request(session_id: str, limit: int = INCOMING_LIMIT, day: date | None = None) -> etree._Element:
+def incoming_invoices_request(
+	session_id: str, limit: int = INCOMING_LIMIT, day: date | None = None, direction: str = "IN"
+) -> etree._Element:
 	"""New incoming invoices with their content; those already marked as received are left out.
-	With ``day``: every invoice that reached İzibiz that day (DATE_TYPE CREATE), received or not."""
+	With ``day``: every invoice that reached İzibiz that day (DATE_TYPE CREATE), received or not.
+	``direction`` OUT (with ``day``): the invoices the company sent that day (trebelge.sent_fetch)."""
 	root = _request(NS_WSDL, "GetInvoiceRequest", session_id)
 	key = _element(root, "INVOICE_SEARCH_KEY")
 	_element(key, "LIMIT", min(limit, INCOMING_LIMIT))
@@ -267,7 +270,7 @@ def incoming_invoices_request(session_id: str, limit: int = INCOMING_LIMIT, day:
 		_element(key, "START_DATE", day.isoformat())
 		_element(key, "END_DATE", day.isoformat())
 	_element(key, "READ_INCLUDED", "true" if day else "false")
-	_element(key, "DIRECTION", "IN")
+	_element(key, "DIRECTION", direction)
 	_element(root, "HEADER_ONLY", "N")
 	return root
 
@@ -313,9 +316,12 @@ def send_despatch_request(
 	return root
 
 
-def incoming_despatches_request(session_id: str, limit: int = INCOMING_LIMIT, day: date | None = None) -> etree._Element:
+def incoming_despatches_request(
+	session_id: str, limit: int = INCOMING_LIMIT, day: date | None = None, direction: str = "IN"
+) -> etree._Element:
 	"""New incoming e-İrsaliye with their content; those already marked as received are left out.
-	With ``day``: every e-İrsaliye that reached İzibiz that day (DATE_TYPE CREATE), received or not."""
+	With ``day``: every e-İrsaliye that reached İzibiz that day (DATE_TYPE CREATE), received or not.
+	``direction`` OUT (with ``day``): the e-İrsaliye the company sent that day (trebelge.sent_fetch)."""
 	root = _request(NS_WSDL, "GetDespatchAdviceRequest", session_id)
 	key = _element(root, "SEARCH_KEY")
 	_element(key, "LIMIT", min(limit, INCOMING_LIMIT))
@@ -323,7 +329,7 @@ def incoming_despatches_request(session_id: str, limit: int = INCOMING_LIMIT, da
 		_element(key, "START_DATE", day.isoformat())
 		_element(key, "END_DATE", day.isoformat())
 	_element(key, "READ_INCLUDED", "true" if day else "false")
-	_element(key, "DIRECTION", "IN")
+	_element(key, "DIRECTION", direction)
 	if day:
 		_element(key, "DATE_TYPE", "CREATE")
 	_element(root, "HEADER_ONLY", "N")
@@ -654,10 +660,13 @@ class IzibizSoapClient:
 	def earchive_status(self, uuids: Iterable[str]) -> list[dict[str, str | None]]:
 		return parse_earchive_status(self._call("earchive", earchive_status_request(self.session_id(), uuids)))
 
-	def incoming_invoices(self, limit: int = INCOMING_LIMIT, day: date | None = None) -> list[dict[str, Any]]:
-		"""Incoming e-Fatura not yet marked as received (with ``day``: all of that day), with their UBL content."""
+	def incoming_invoices(
+		self, limit: int = INCOMING_LIMIT, day: date | None = None, direction: str = "IN"
+	) -> list[dict[str, Any]]:
+		"""Incoming e-Fatura not yet marked as received (with ``day``: all of that day), with their UBL
+		content; ``direction`` OUT with ``day``: those the company sent that day."""
 		return parse_incoming_invoices(
-			self._call("einvoice", incoming_invoices_request(self.session_id(), limit, day))
+			self._call("einvoice", incoming_invoices_request(self.session_id(), limit, day, direction))
 		)
 
 	def mark_received(self, uuids: Iterable[str]) -> None:
@@ -678,10 +687,13 @@ class IzibizSoapClient:
 			frappe.throw(_("İzibiz yanıtında irsaliye numarası yok."), title=_("İzibiz"))
 		return number
 
-	def incoming_despatches(self, limit: int = INCOMING_LIMIT, day: date | None = None) -> list[dict[str, Any]]:
-		"""Incoming e-İrsaliye not yet marked as received (with ``day``: all of that day), with their UBL content."""
+	def incoming_despatches(
+		self, limit: int = INCOMING_LIMIT, day: date | None = None, direction: str = "IN"
+	) -> list[dict[str, Any]]:
+		"""Incoming e-İrsaliye not yet marked as received (with ``day``: all of that day), with their UBL
+		content; ``direction`` OUT with ``day``: those the company sent that day."""
 		return parse_incoming_despatches(
-			self._call("edespatch", incoming_despatches_request(self.session_id(), limit, day))
+			self._call("edespatch", incoming_despatches_request(self.session_id(), limit, day, direction))
 		)
 
 	def mark_despatches_received(self, uuids: Iterable[str]) -> None:
