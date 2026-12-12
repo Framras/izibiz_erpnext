@@ -28,6 +28,8 @@ izibiz_erpnext, trebelge ve trtaxoffices'i gerektirir.
 
 Aynı sitede şirketlerden biri canlı, diğeri test sunucusunda çalışabilir.
 
+**Gönderilmiş e-Belgeleri Al ve Eşleştir** (formun üstündeki düğme): İzibiz, şirketin seçilen dönemde gönderdiği e-Fatura ve e-İrsaliyeleri (İzibiz portalında kesilenler dahil) gün gün verir; trebelge her birini ERPNext belgesiyle eşleştirir (e-Belge kılavuzu → Entegratör portalında kesilmiş belgeler). Bir günde İzibiz'in bir seferde verdiği sayı dolarsa o gün eksik kalmış olabilir; Hata Günlüğü'ne yazılır. e-Arşiv faturaları henüz bu yolla alınmaz.
+
 ## İzibiz Ayarları (Izibiz Settings, tüm şirketler için tek kayıt)
 
 Test ve canlı ortamın servis adresleri: REST API, oturum servisi (AuthenticationWS), e-Fatura servisi (EInvoiceWS), e-Arşiv servisi ve e-İrsaliye servisi. Alanlar İzibiz'in yayımladığı **tam adreslerle** (servisin yolu dahil) dolu gelir; İzibiz bir adresi değiştirirse burada düzeltilir. Uygulama yalnız bu alanlardaki adresi kullanır, kendisi yol eklemez. Kullanılan ortamın bir adresi boşaltılırsa o servis çağrılmaz ve eksik adres bildirilir. Değişince bütün şirketler sonraki istekte yeniden giriş yapar. Yalnız System Manager görür.
