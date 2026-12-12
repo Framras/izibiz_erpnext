@@ -40,7 +40,7 @@ class TestRefetch(UnitTestCase):
 			patch.object(refetch.frappe.db, "commit") as commit,
 			patch.object(refetch.frappe, "log_error"),
 		):
-			result = refetch.refetch("FİA", document_type, datetime.date(2026, 12, 1))
+			result = refetch.refetch("ABC Ltd.", document_type, datetime.date(2026, 12, 1))
 		return result, asked, stored, commit
 
 	def row(self, uuid):
@@ -69,5 +69,5 @@ class TestRefetch(UnitTestCase):
 	def test_the_integrator_offers_both_types_and_calls_the_refetch(self):
 		self.assertEqual(Izibiz.incoming_types, ("e-Fatura", "e-İrsaliye"))
 		with patch.object(refetch, "refetch", return_value="done") as call:
-			self.assertEqual(Izibiz("FİA").refetch_incoming("e-Fatura", datetime.date(2026, 12, 1)), "done")
-		call.assert_called_once_with("FİA", "e-Fatura", datetime.date(2026, 12, 1))
+			self.assertEqual(Izibiz("ABC Ltd.").refetch_incoming("e-Fatura", datetime.date(2026, 12, 1)), "done")
+		call.assert_called_once_with("ABC Ltd.", "e-Fatura", datetime.date(2026, 12, 1))

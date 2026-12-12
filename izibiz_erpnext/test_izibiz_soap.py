@@ -43,7 +43,7 @@ LOGIN_OK = _envelope('<ns:LoginResponse xmlns:ns="http://schemas.i2i.com/ei/wsdl
 SEND_OK = _envelope(
 	'<ns:SendInvoiceResponse xmlns:ns="http://schemas.i2i.com/ei/wsdl">'
 	"<REQUEST_RETURN><INTL_TXN_ID>1</INTL_TXN_ID><RETURN_CODE>0</RETURN_CODE></REQUEST_RETURN>"
-	"<INVOICE_ID>FIA2026000000007</INVOICE_ID></ns:SendInvoiceResponse>"
+	"<INVOICE_ID>ABC2026000000007</INVOICE_ID></ns:SendInvoiceResponse>"
 )
 SEND_ERROR = _envelope(
 	'<ns:SendInvoiceResponse xmlns:ns="http://schemas.i2i.com/ei/wsdl"><ERROR_TYPE><INTL_TXN_ID>1</INTL_TXN_ID>'
@@ -63,11 +63,11 @@ class TestRequestsMatchIzibizSchema(UnitTestCase):
 
 	def test_send_invoice(self):
 		request = soap.send_invoice_request(
-			"sess-1", UBL, UUID, "TSK2026000000001", "FIA", sender_vkn="1234567890", sender_alias="urn:mail:gb",
+			"sess-1", UBL, UUID, "TSK2026000000001", "ABC", sender_vkn="1234567890", sender_alias="urn:mail:gb",
 			receiver_vkn="9876543210", receiver_alias="urn:mail:pk",
 		)
 		self.assertValid("einvoice_4.xsd", request)
-		self.assertEqual(request.findtext("SERI_PREFIX"), "FIA")
+		self.assertEqual(request.findtext("SERI_PREFIX"), "ABC")
 		self.assertEqual(request.find("INVOICE").get("UUID"), UUID)
 		self.assertEqual(base64.b64decode(request.findtext("INVOICE/CONTENT")), UBL)
 
@@ -245,10 +245,10 @@ class TestClient(UnitTestCase):
 
 	def test_send_logs_in_once_and_returns_assigned_number(self):
 		with patch(f"{MODULE}.requests.post", side_effect=[LOGIN_OK, SEND_OK, SEND_OK]) as post:
-			first = self.client.send_invoice(UBL, UUID, "TSK2026000000001", "FIA", sender_vkn="1234567890")
-			self.client.send_invoice(UBL, UUID, "TSK2026000000002", "FIA", sender_vkn="1234567890")
+			first = self.client.send_invoice(UBL, UUID, "TSK2026000000001", "ABC", sender_vkn="1234567890")
+			self.client.send_invoice(UBL, UUID, "TSK2026000000002", "ABC", sender_vkn="1234567890")
 
-		self.assertEqual(first, "FIA2026000000007")
+		self.assertEqual(first, "ABC2026000000007")
 		self.assertEqual(post.call_count, 3)  # one login, two sends
 		self.assertEqual(post.call_args_list[0].args[0], "https://test.example.com/auth")
 		self.assertEqual(post.call_args_list[1].args[0], "https://test.example.com/einvoice")
@@ -289,7 +289,7 @@ class TestClient(UnitTestCase):
 	def test_error_is_reported_and_session_dropped(self):
 		with patch(f"{MODULE}.requests.post", side_effect=[LOGIN_OK, SEND_ERROR]):
 			with self.assertRaises(frappe.ValidationError) as raised:
-				self.client.send_invoice(UBL, UUID, "TSK2026000000001", "FIA", sender_vkn="1234567890")
+				self.client.send_invoice(UBL, UUID, "TSK2026000000001", "ABC", sender_vkn="1234567890")
 		self.assertIn("10002", str(raised.exception))
 		self.assertIsNone(self.cache.get_value(soap.session_cache_key("Test Co")))
 
