@@ -48,7 +48,7 @@ class TransportCase(UnitTestCase):
 			patch(self.store) as store,
 			patch.object(frappe, "log_error"),
 		):
-			self.receiving.fetch_incoming("FİA")
+			self.receiving.fetch_incoming("ABC Ltd.")
 			mark.assert_not_called()  # not before the records are committed
 			frappe.db.after_commit.run()
 		return store, mark
@@ -58,7 +58,7 @@ class TestDespatchTransport(TransportCase):
 	def test_each_listed_document_goes_to_trebelge_and_is_marked_after_commit(self):
 		store, mark = self._fetch([_row("U1")])
 		company, integrator, xml, listed = store.call_args.args
-		self.assertEqual((company, integrator, xml), ("FİA", "izibiz", b"<DespatchAdvice/>"))
+		self.assertEqual((company, integrator, xml), ("ABC Ltd.", "izibiz", b"<DespatchAdvice/>"))
 		self.assertEqual((listed["uuid"], listed["number"], listed["despatch_date"]), ("U1", "EIR2026000000001", "2026-11-28"))
 		mark.assert_called_once_with(["U1"])
 
@@ -88,10 +88,10 @@ class TestFacade(UnitTestCase):
 	def test_fetch_incoming_per_type(self):
 		for document_type, module in (("e-İrsaliye", despatch_receiving), ("İrsaliye Yanıtı", receipt_receiving)):
 			with patch.object(module, "enqueue_fetch") as enqueue:
-				Izibiz("FİA").fetch_incoming(document_type)
-			enqueue.assert_called_once_with("FİA")
+				Izibiz("ABC Ltd.").fetch_incoming(document_type)
+			enqueue.assert_called_once_with("ABC Ltd.")
 		with self.assertRaises(NotImplementedError):
-			Izibiz("FİA").fetch_incoming("e-Arşiv")
+			Izibiz("ABC Ltd.").fetch_incoming("e-Arşiv")
 
 	def test_receipt_advice_is_sent_numbered_by_izibiz(self):
 		from trebelge.integrators import Outgoing
@@ -103,5 +103,5 @@ class TestFacade(UnitTestCase):
 			patch.object(IzibizSoapClient, "for_company", return_value=client),
 			patch.object(IzibizSoapClient, "send_receipt", return_value="IRY2026000000003") as send,
 		):
-			self.assertEqual(Izibiz("FİA").send_receipt_advice(outgoing), "IRY2026000000003")
+			self.assertEqual(Izibiz("ABC Ltd.").send_receipt_advice(outgoing), "IRY2026000000003")
 		send.assert_called_once_with(b"<x/>", "R-UUID", "IRY2026000000000", "IRY", sender_vkn="1", sender_alias="urn:gb", receiver_vkn="2")

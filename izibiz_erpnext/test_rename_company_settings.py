@@ -25,7 +25,7 @@ class TestRenameCompanySettings(IntegrationTestCase):
 				"permissions": [{"role": "System Manager", "read": 1, "write": 1, "create": 1}],
 			}
 		).insert()
-		frappe.get_doc({"doctype": OLD, "code": "FIA", "password": PASSWORD}).insert()
+		frappe.get_doc({"doctype": OLD, "code": "ABC", "password": PASSWORD}).insert()
 
 	def tearDown(self):
 		self._remove()
@@ -41,9 +41,9 @@ class TestRenameCompanySettings(IntegrationTestCase):
 	def test_records_and_passwords_keep_under_the_new_name(self):
 		rename(OLD, NEW)
 		self.assertFalse(frappe.db.exists("DocType", OLD))
-		self.assertEqual(frappe.get_doc(NEW, "FIA").get_password("password"), PASSWORD)
+		self.assertEqual(frappe.get_doc(NEW, "ABC").get_password("password"), PASSWORD)
 
 	def test_runs_once(self):
 		rename(OLD, NEW)
 		rename(OLD, NEW)  # nothing left to rename
-		self.assertTrue(frappe.db.exists(NEW, "FIA"))
+		self.assertTrue(frappe.db.exists(NEW, "ABC"))
