@@ -10,8 +10,13 @@ A record is removed only when trebelge holds its ETTN ("TR GIB Gelen e-Belge" fo
 "TR GIB Giden e-Belge" for a sent one); otherwise it is left and logged, so nothing is lost. Before
 removing it, a comment on trebelge's record names it and the ERPNext documents it linked to (an old
 record may still point at a cancelled original whose amendment trebelge follows). Frappe keeps a
-"Deleted Document" copy of each removed record. The DocTypes themselves go in a later update, once no
-record is left.
+"Deleted Document" copy of each removed record.
+
+Second update (user, 18 December 2026): the old DocTypes' code is gone. Frappe's migrate removes a
+DocType whose code is gone and keeps its table and data; a record still there (where trebelge did not
+hold it) is left in its table. The old fields ``izibiz_status`` and ``izibiz_uuid`` of Sales Invoice
+and Delivery Note go after the update (``remove_fields``), only when trebelge holds every ETTN they
+carry.
 """
 
 from __future__ import annotations
@@ -20,6 +25,9 @@ import frappe
 from frappe import _
 
 WORK = "izibiz_remove_legacy"
+FIELDS_WORK = "izibiz_remove_legacy_fields"
+# The old fields and the documents they are on; ``izibiz_uuid`` holds the sent e-Belge's ETTN.
+FIELDS = {"Sales Invoice": ("izibiz_status", "izibiz_uuid"), "Delivery Note": ("izibiz_status", "izibiz_uuid")}
 RECEIVED, SENT = "TR GIB Gelen e-Belge", "TR GIB Giden e-Belge"
 # Old DocType -> (trebelge's record DocType, its ETTN field), in the order they are removed.
 LEGACY = {
@@ -38,7 +46,8 @@ def remove_next(cursor: str) -> str | None:
 	doctype, last = cursor.split(SEPARATOR, 1) if cursor else (next(iter(LEGACY)), "")
 	doctypes = list(LEGACY)
 	for current in doctypes[doctypes.index(doctype) :]:
-		if not frappe.db.table_exists(current):
+		# The DocType is gone once its code is (Frappe's migrate removes it; its table and data stay).
+		if not frappe.db.table_exists(current) or not frappe.db.exists("DocType", current):
 			last = ""
 			continue
 		names = frappe.get_all(current, filters={"name": [">", last]}, order_by="name asc", limit=1, pluck="name")
@@ -73,3 +82,37 @@ def _note(doctype: str, name: str) -> str:
 	linked = [f"{_(df.label)}: {values.get(df.fieldname)}" for df in links if values and values.get(df.fieldname)]
 	text = _("Eski İzibiz kaydı {0} ({1}) silindi; e-Belge bu kayıtta.").format(name, _(doctype))
 	return f"{text} {'; '.join(linked)}" if linked else text
+
+
+def remove_fields(cursor: str) -> str | None:
+	"""trebelge background step: the old fields of the next document type after ``cursor``, removed when
+	trebelge holds every ETTN they carry (otherwise logged and kept); None when none is left."""
+	doctypes = list(FIELDS)
+	for doctype in doctypes[doctypes.index(cursor) + 1 if cursor in doctypes else 0 :]:
+		remove_fields_of(doctype)
+		return doctype
+	return None
+
+
+def remove_fields_of(doctype: str) -> bool:
+	"""Remove the old Custom Fields of ``doctype``; returns whether they were removed."""
+	status_field, uuid_field = FIELDS[doctype]
+	names = [f"{doctype}-{field}" for field in FIELDS[doctype] if frappe.db.exists("Custom Field", f"{doctype}-{field}")]
+	if not names:
+		return True
+	if frappe.db.has_column(doctype, uuid_field):
+		carried = frappe.get_all(doctype, filters={uuid_field: ["is", "set"]}, fields=["name", uuid_field])
+		held = {
+			(ettn or "").upper()
+			for ettn in frappe.get_all(SENT, filters={"ettn": ["in", [row[uuid_field] for row in carried] or [""]]}, pluck="ettn")
+		}
+		missing = [row.name for row in carried if (row[uuid_field] or "").upper() not in held]
+		if missing:
+			frappe.log_error(
+				title=_("Eski İzibiz alanları silinmedi: {0}").format(doctype),
+				message=_("{0}: ETTN'i trebelge'de olmayan belgeler: {1}. Alanlar bırakıldı.").format(doctype, ", ".join(missing)),
+			)
+			return False
+	for name in names:
+		frappe.delete_doc("Custom Field", name, ignore_permissions=True, force=True)
+	return True
