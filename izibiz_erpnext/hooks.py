@@ -15,7 +15,10 @@ trebelge_integrators = {"izibiz": "izibiz_erpnext.integrator.Izibiz"}
 
 # Data work after an update, on trebelge's background runner (never during migrate): the old İzibiz
 # e-Belge records go, one per commit (izibiz_erpnext.legacy).
-trebelge_background_works = {"izibiz_remove_legacy": "izibiz_erpnext.legacy.remove_next"}
+trebelge_background_works = {
+	"izibiz_remove_legacy": "izibiz_erpnext.legacy.remove_next",
+	"izibiz_remove_legacy_fields": "izibiz_erpnext.legacy.remove_fields",
+}
 
 standard_help_items = [
 	{"item_label": "İzibiz Kılavuzu", "item_type": "Route", "route": "/kilavuz/izibiz", "is_standard": 1},
