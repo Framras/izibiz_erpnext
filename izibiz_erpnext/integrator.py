@@ -86,10 +86,12 @@ class Izibiz(Integrator):
 			code = (row.get("status") or "").strip()
 			return Status(EARCHIVE_FINAL.get(code[:3], SENT), code or None, row.get("status_desc"), signed=code[:3] in EARCHIVE_SIGNED)
 		row = client.invoice_status(ettn)
+		status = gib_status(row.get("gib_status_code"), row.get("response_code"))
 		return Status(
-			gib_status(row.get("gib_status_code"), row.get("response_code")),
+			status,
 			row.get("gib_status_code"),
-			row.get("gib_status_description") or row.get("status_description"),
+			_with_buyer_reason(row.get("gib_status_description") or row.get("status_description"), row.get("response_description")),
+			response_xml=self._buyer_response(client, ettn) if status in ("Kabul Edildi", "Reddedildi") else None,
 			# Export invoices: the customs declaration the Ministry of Trade reports back.
 			details={
 				"gtb_refno": row.get("gtb_refno"),
@@ -97,6 +99,18 @@ class Izibiz(Integrator):
 				"fiili_ihracat_tarihi": row.get("gtb_fiili_ihracat_tarihi"),
 			},
 		)
+
+	def _buyer_response(self, client, ettn: str) -> bytes | None:
+		"""The buyer's Uygulama Yanıtı (KABUL / RED) to our invoice, as İzibiz received it (GetInvoiceResponse,
+		direction IN); None when it cannot be fetched now (asked again on the next status check)."""
+		try:
+			for document in client.invoice_responses(ettn, "IN"):
+				response = application_response(document.get("content"), ettn)
+				if response:
+					return response[3]
+		except Exception:
+			frappe.log_error(title=_("İzibiz alıcı uygulama yanıtı alınamadı: {0}").format(ettn))
+		return None
 
 	def send_despatch(self, outgoing: Outgoing) -> str:
 		"""SendDespatchAdvice; İzibiz numbers it in the series' prefix."""
@@ -230,6 +244,14 @@ class Izibiz(Integrator):
 			if labels:
 				found[kind] = [label["alias"] for label in labels]
 		return found
+
+
+def _with_buyer_reason(description: str | None, reason: str | None) -> str | None:
+	"""GİB's description with the buyer's own reason (RESPONSE_DESCRIPTION) of a KABUL / RED."""
+	reason = (reason or "").strip()
+	if not reason:
+		return description
+	return " — ".join(filter(None, (description, _("Alıcı: {0}").format(reason))))
 
 
 def gib_status(gib_status_code: str | None, response_code: str | None) -> str:
