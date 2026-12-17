@@ -31,8 +31,16 @@ GIB_COMPLETED = "1300"
 EARCHIVE_FINAL = {"130": "Tamamlandı", "150": "İptal Edildi", "200": "Hata", "201": "İptal Edildi"}
 EARCHIVE_SIGNED = {"120", "130"}
 SENT = "Gönderildi"
-# İzibiz reports a commercial invoice's answer as KABUL / RED or ACCEPT / REJECT.
-ANSWERS = {"KABUL": "KABUL", "ACCEPT": "KABUL", "RED": "RED", "REJECT": "RED"}
+# İzibiz reports a commercial invoice's answer as KABUL / RED, ACCEPT / REJECT or, on live (GetInvoiceStatus,
+# 18.12.2026), ACCEPTED / REJECTED.
+ANSWERS = {
+	"KABUL": "KABUL",
+	"ACCEPT": "KABUL",
+	"ACCEPTED": "KABUL",
+	"RED": "RED",
+	"REJECT": "RED",
+	"REJECTED": "RED",
+}
 NS_UBL = {
 	"cac": "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2",
 	"cbc": "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
@@ -256,10 +264,11 @@ def _with_buyer_reason(description: str | None, reason: str | None) -> str | Non
 
 def gib_status(gib_status_code: str | None, response_code: str | None) -> str:
 	"""The record's status from GİB's envelope code and the receiver's answer (TICARIFATURA), which
-	İzibiz reports as KABUL / RED or ACCEPT / REJECT."""
-	if response_code in ("KABUL", "ACCEPT"):
+	İzibiz reports in one of the forms of ANSWERS."""
+	answer = ANSWERS.get((response_code or "").strip().upper())
+	if answer == "KABUL":
 		return "Kabul Edildi"
-	if response_code in ("RED", "REJECT"):
+	if answer == "RED":
 		return "Reddedildi"
 	if not gib_status_code or gib_status_code in GIB_IN_PROGRESS:
 		return SENT
