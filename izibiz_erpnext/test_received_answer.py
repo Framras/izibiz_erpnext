@@ -107,7 +107,7 @@ class TestBuyerResponseOnSent(UnitTestCase):
 		self.assertIn("Fiyat hatalı", found.description)
 		self.assertIn("BAŞARIYLA TAMAMLANDI", found.description)
 		self.assertEqual(found.response_xml, ANSWER)
-		responses.assert_called_once_with(INVOICE, "IN")
+		responses.assert_called_once_with(INVOICE, "OUT")  # our invoice's direction
 
 	def test_no_answer_yet_asks_for_none(self):
 		found, responses = self._status({"gib_status_code": "1300", "gib_status_description": "BAŞARIYLA TAMAMLANDI"}, [])
