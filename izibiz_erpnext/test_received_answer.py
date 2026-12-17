@@ -85,3 +85,32 @@ class TestReceivedAnswer(UnitTestCase):
 		self.assertIsNone(application_response(ANSWER, "11111111-2222-4333-8444-555555555555"))
 		self.assertIsNone(application_response(b"<Invoice/>", INVOICE))
 		self.assertIsNone(application_response(b"not xml", INVOICE))
+
+
+class TestBuyerResponseOnSent(UnitTestCase):
+	"""Our sent invoice: the buyer's reason and Uygulama Yanıtı are kept with its status."""
+
+	def _status(self, status: dict, documents: list[dict]):
+		with (
+			patch.object(IzibizSoapClient, "for_company", return_value=IzibizSoapClient("C", {}, "u", "p")),
+			patch.object(IzibizSoapClient, "invoice_status", return_value=status),
+			patch.object(IzibizSoapClient, "invoice_responses", return_value=documents) as responses,
+		):
+			return Izibiz("C").invoice_status("e-Fatura", "TICARIFATURA", INVOICE), responses
+
+	def test_a_rejection_keeps_the_buyers_reason_and_answer(self):
+		found, responses = self._status(
+			{"gib_status_code": "1300", "gib_status_description": "BAŞARIYLA TAMAMLANDI", "response_code": "RED", "response_description": "Fiyat hatalı"},
+			[{"content": ANSWER}],
+		)
+		self.assertEqual(found.status, "Reddedildi")
+		self.assertIn("Fiyat hatalı", found.description)
+		self.assertIn("BAŞARIYLA TAMAMLANDI", found.description)
+		self.assertEqual(found.response_xml, ANSWER)
+		responses.assert_called_once_with(INVOICE, "IN")
+
+	def test_no_answer_yet_asks_for_none(self):
+		found, responses = self._status({"gib_status_code": "1300", "gib_status_description": "BAŞARIYLA TAMAMLANDI"}, [])
+		self.assertEqual(found.description, "BAŞARIYLA TAMAMLANDI")
+		self.assertIsNone(found.response_xml)
+		responses.assert_not_called()
