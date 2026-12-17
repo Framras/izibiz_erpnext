@@ -109,10 +109,11 @@ class Izibiz(Integrator):
 		)
 
 	def _buyer_response(self, client, ettn: str) -> bytes | None:
-		"""The buyer's Uygulama Yanıtı (KABUL / RED) to our invoice, as İzibiz received it (GetInvoiceResponse,
-		direction IN); None when it cannot be fetched now (asked again on the next status check)."""
+		"""The buyer's Uygulama Yanıtı (KABUL / RED) to our invoice (GetInvoiceResponse); None when it cannot
+		be fetched now (asked again on the next status check). DIRECTION is our invoice's: OUT. With IN,
+		İzibiz answers 10013 "kritere uygun fatura bulunamadı" (live, 18.12.2026)."""
 		try:
-			for document in client.invoice_responses(ettn, "IN"):
+			for document in client.invoice_responses(ettn, "OUT"):
 				response = application_response(document.get("content"), ettn)
 				if response:
 					return response[3]
