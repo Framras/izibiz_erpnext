@@ -39,6 +39,9 @@ class TestStatusMapping(UnitTestCase):
 			("1300", "RED", "Reddedildi"),
 			("-1", "ACCEPT", "Kabul Edildi"),
 			("1300", "REJECT", "Reddedildi"),
+			# What İzibiz returns on live (18.12.2026)
+			("1300", "ACCEPTED", "Kabul Edildi"),
+			("1300", "REJECTED", "Reddedildi"),
 			(None, None, "Gönderildi"),
 		):
 			with self.subTest(gib=gib, response=response):
