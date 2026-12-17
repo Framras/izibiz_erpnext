@@ -12,3 +12,4 @@ izibiz_erpnext.patches.move_sender_aliases_to_trebelge
 izibiz_erpnext.patches.integrator_id
 izibiz_erpnext.patches.move_received_ebelge_to_trebelge
 izibiz_erpnext.patches.move_sent_ebelge_to_trebelge
+izibiz_erpnext.patches.remove_legacy_ebelge
