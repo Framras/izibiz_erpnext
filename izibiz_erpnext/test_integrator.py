@@ -73,8 +73,13 @@ class TestMoveSenderAliases(IntegrationTestCase):
 			SETTINGS, name, {"integrator": None, "efatura_sender_alias": "urn:mail:kept@x", "eirsaliye_sender_alias": None}
 		)
 		old = frappe._dict(name=company, company=company, sender_alias="urn:mail:old@x", despatch_sender_alias="urn:mail:irs@x")
+		read = frappe.get_all
+
+		def get_all(doctype, *args, **kwargs):
+			return [old] if doctype == "Izibiz Company Settings" else read(doctype, *args, **kwargs)
+
 		with (
-			patch.object(move_sender_aliases_to_trebelge.frappe, "get_all", return_value=[old]),
+			patch.object(move_sender_aliases_to_trebelge.frappe, "get_all", side_effect=get_all),
 			patch.object(integrators, "integrators", return_value={"izibiz": "izibiz_erpnext.integrator.Izibiz"}),
 		):
 			move_sender_aliases_to_trebelge.execute()
