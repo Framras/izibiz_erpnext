@@ -65,12 +65,13 @@ class ReceivingCase(IntegrationTestCase):
 					"doctype": "Supplier",
 					"supplier_name": "_Test eBelge Gönderen",
 					"supplier_group": frappe.get_all("Supplier Group", filters={"is_group": 0}, pluck="name", limit=1)[0],
-					"tax_id": SENDER_VKN,
 				}
 			)
 			.insert()
 			.name
 		)
+		# The sample's VKN has no valid check digit: a site that checks it would refuse the form's value.
+		frappe.db.set_value("Supplier", cls.supplier, "tax_id", SENDER_VKN)
 
 	def setUp(self):
 		# Marking at İzibiz runs after commit; tests never commit, so nothing may stay queued.
