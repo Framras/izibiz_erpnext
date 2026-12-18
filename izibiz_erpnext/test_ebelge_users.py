@@ -49,9 +49,9 @@ class TestUpdateFlags(IntegrationTestCase):
 		territory = frappe.db.get_value("Territory", {"is_group": 0})
 		self.parties = {}
 		for name, tax_id, efatura in (
-			("_Test eBelge Kayıtlı", "4440000001", 0),
-			("_Test eBelge Ayrılmış", "4440000002", 1),
-			("_Test eBelge Sorgulanamayan", "4440000003", 1),
+			("_Test eBelge Kayıtlı", "4440000004", 0),
+			("_Test eBelge Ayrılmış", "4440000012", 1),
+			("_Test eBelge Sorgulanamayan", "4440000020", 1),
 			("_Test eBelge İsimsiz", "11111111111", 1),
 		):
 			self.parties[tax_id] = party(
@@ -60,10 +60,11 @@ class TestUpdateFlags(IntegrationTestCase):
 					"customer_name": name,
 					"customer_group": group,
 					"territory": territory,
-					"tax_id": tax_id,
 					"is_efatura_user": efatura,
 				}
 			).insert().name
+			# Written directly: a site that checks tax numbers refuses GİB's placeholder 11111111111.
+			frappe.db.set_value("Customer", self.parties[tax_id], "tax_id", tax_id)
 
 	def _flags(self, tax_id):
 		return frappe.db.get_value("Customer", self.parties[tax_id], ["is_efatura_user", "is_eirsaliye_user"])
@@ -73,9 +74,9 @@ class TestUpdateFlags(IntegrationTestCase):
 
 		def check_user(tax_id, document_type):
 			asked.append(tax_id)
-			if tax_id == "4440000003":
+			if tax_id == "4440000020":
 				frappe.throw("İzibiz'e bağlanılamadı")
-			if tax_id == "4440000001":
+			if tax_id == "4440000004":
 				return [dict(PK, document_type=document_type)]
 			return [dict(PK, deleted="Y", document_type=document_type)]
 
@@ -85,9 +86,9 @@ class TestUpdateFlags(IntegrationTestCase):
 		):
 			result = ebelge_users.update_flags(self.company)
 
-		self.assertEqual(self._flags("4440000001"), (1, 1))  # registered for both
-		self.assertEqual(self._flags("4440000002"), (0, 0))  # labels deleted: no longer a user
-		self.assertEqual(self._flags("4440000003"), (1, 0))  # İzibiz failed: unchanged
+		self.assertEqual(self._flags("4440000004"), (1, 1))  # registered for both
+		self.assertEqual(self._flags("4440000012"), (0, 0))  # labels deleted: no longer a user
+		self.assertEqual(self._flags("4440000020"), (1, 0))  # İzibiz failed: unchanged
 		self.assertEqual(self._flags("11111111111"), (1, 0))  # placeholder: never asked
 		self.assertNotIn("11111111111", asked)
 		self.assertGreaterEqual(result["failed"], 1)
