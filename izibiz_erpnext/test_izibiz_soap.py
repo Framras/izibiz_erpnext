@@ -293,6 +293,39 @@ class TestClient(UnitTestCase):
 		self.assertIn("10002", str(raised.exception))
 		self.assertIsNone(self.cache.get_value(soap.session_cache_key("Test Co")))
 
+	def _error(self, response: str, inner: str):
+		return _envelope(
+			f'<ns:{response} xmlns:ns="http://schemas.i2i.com/ei/wsdl"><ERROR_TYPE><INTL_TXN_ID>1</INTL_TXN_ID>{inner}</ERROR_TYPE></ns:{response}>'
+		)
+
+	def test_code_zero_without_description_is_success(self):
+		for inner in ("<ERROR_CODE>0</ERROR_CODE>", "<ERROR_CODE>0</ERROR_CODE><ERROR_SHORT_DES></ERROR_SHORT_DES>"):
+			answer = self._error("MarkReceiptAdviceResponse", inner)
+			with self.subTest(inner=inner), patch(f"{MODULE}.requests.post", side_effect=[LOGIN_OK, answer]):
+				self.client.mark_receipts_received([UUID])
+				self.assertTrue(self.cache.get_value(soap.session_cache_key("Test Co")))
+			self.cache.store.clear()
+
+	def test_other_codes_and_descriptions_are_errors(self):
+		for inner, shown in (
+			("<ERROR_CODE>-1</ERROR_CODE><ERROR_SHORT_DES></ERROR_SHORT_DES>", "-1"),
+			("<ERROR_CODE>0</ERROR_CODE><ERROR_SHORT_DES>Kayıt yok</ERROR_SHORT_DES>", "Kayıt yok"),
+			("<ERROR_CODE>10008</ERROR_CODE><ERROR_SHORT_DES></ERROR_SHORT_DES><ERROR_LONG_DES>Belge bulunamadı</ERROR_LONG_DES>", "Belge bulunamadı"),
+			("<ERROR_SHORT_DES></ERROR_SHORT_DES>", "ayrıntı yok"),
+		):
+			answer = self._error("MarkReceiptAdviceResponse", inner)
+			with self.subTest(inner=inner), patch(f"{MODULE}.requests.post", side_effect=[LOGIN_OK, answer]):
+				with self.assertRaises(frappe.ValidationError) as raised:
+					self.client.mark_receipts_received([UUID])
+				self.assertIn(shown, str(raised.exception))
+			self.cache.store.clear()
+
+	def test_a_sending_without_a_number_fails_even_with_code_zero(self):
+		answer = self._error("SendInvoiceResponse", "<ERROR_CODE>0</ERROR_CODE>")
+		with patch(f"{MODULE}.requests.post", side_effect=[LOGIN_OK, answer]):
+			with self.assertRaises(frappe.ValidationError):
+				self.client.send_invoice(UBL, UUID, "TSK2026000000001", "ABC", sender_vkn="1234567890")
+
 	def test_soap_fault_and_network_error_do_not_leak_credentials(self):
 		fault = _envelope("<soapenv:Fault><faultcode>Server</faultcode><faultstring>Kullanıcı hatalı</faultstring></soapenv:Fault>")
 		for side_effect in ([fault], requests.ConnectionError(f"down {PASSWORD}")):
