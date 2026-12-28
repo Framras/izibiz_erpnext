@@ -431,6 +431,15 @@ def _text(element: etree._Element, path: str) -> str | None:
 	return value.strip() if value else None
 
 
+def _error_description(error: etree._Element) -> str | None:
+	return _text(error, "ERROR_SHORT_DES") or _text(error, "ERROR_LONG_DES")
+
+
+def _is_success(error: etree._Element) -> bool:
+	"""İzibiz answers a successful MarkReceiptAdvice with an ERROR_TYPE of code 0 and no description."""
+	return _text(error, "ERROR_CODE") == "0" and not _error_description(error)
+
+
 def parse_invoice_status(response: etree._Element) -> dict[str, str | None]:
 	status = response.find("INVOICE_STATUS")
 	source = status if status is not None else response
@@ -768,7 +777,7 @@ class IzibizSoapClient:
 		if etree.QName(result).localname == "Fault":
 			self._fail(_text(result, "faultstring") or "", result.find(".//ERROR_TYPE"), with_session)
 		error = result.find("ERROR_TYPE")
-		if error is not None:
+		if error is not None and not _is_success(error):
 			self._fail("", error, with_session)
 		return result
 
@@ -777,7 +786,7 @@ class IzibizSoapClient:
 			# The session may have expired; the next call logs in again.
 			clear_session(self.company)
 		code = _text(error, "ERROR_CODE") if error is not None else None
-		message = (_text(error, "ERROR_SHORT_DES") if error is not None else None) or fault
+		message = (_error_description(error) if error is not None else None) or fault
 		frappe.throw(
 			_("İzibiz hatası{0}: {1}").format(f" ({code})" if code else "", message or _("ayrıntı yok")),
 			title=_("İzibiz"),
